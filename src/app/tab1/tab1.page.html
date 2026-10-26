@@ -42,6 +42,7 @@
         <div><h1 id="catalog-title">Uma Catalog</h1><p class="page-description">Browse and explore Uma Musume. View stats, growth rates, and aptitudes.</p></div>
         <div class="catalog-actions">
           <span class="uma-count">{{ umas.length }} Umas</span>
+          <button class="add-uma-button" (click)="addUmaOpen = true" aria-label="Agregar Uma"><ion-icon name="add-outline" aria-hidden="true"></ion-icon><span>Agregar Uma</span></button>
           <span class="layout-indicator" aria-label="Vista de cuadrícula"><ion-icon name="grid-outline" aria-hidden="true"></ion-icon></span>
           <button class="icon-button" (click)="cargarUmas(true)" [disabled]="cargando" aria-label="Actualizar catálogo" title="Actualizar"><ion-icon name="refresh-outline" aria-hidden="true"></ion-icon></button>
           <button class="icon-button" (click)="authService.confirmLogout()" aria-label="Cerrar sesión" title="Cerrar sesión"><ion-icon name="log-out-outline" aria-hidden="true"></ion-icon></button>
@@ -101,7 +102,7 @@
       </div>
 
       <div class="directory-grid" *ngIf="!cargando && !errorMensaje && umas.length > 0">
-        <app-uma-card *ngFor="let uma of umas" [uma]="uma"></app-uma-card>
+        <app-uma-card *ngFor="let uma of umas" [uma]="uma" (edit)="beginEdit($event)"></app-uma-card>
       </div>
     </main>
   </div>
@@ -116,5 +117,42 @@
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding"><app-catalog-filters></app-catalog-filters></ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal class="add-uma-modal edit-uma-modal" [isOpen]="editUmaOpen" (didDismiss)="editUmaOpen = false" aria-labelledby="edit-uma-title">
+  <ng-template>
+    <ion-header><ion-toolbar><ion-title id="edit-uma-title">Editar {{ editingUmaName }}</ion-title><ion-buttons slot="end"><ion-button (click)="editUmaOpen = false" aria-label="Cerrar"><ion-icon name="close-outline" slot="icon-only"></ion-icon></ion-button></ion-buttons></ion-toolbar></ion-header>
+    <ion-content class="ion-padding">
+      <form (ngSubmit)="saveEdit()" #editFormRef="ngForm" class="uma-form">
+        <label>Nombre<input name="editName" [(ngModel)]="editForm.name" required maxlength="150"></label>
+        <label>Rareza<select name="editRarity" [(ngModel)]="editForm.rarity"><option [ngValue]="1">1 estrella</option><option [ngValue]="2">2 estrellas</option><option [ngValue]="3">3 estrellas</option><option [ngValue]="4">4 estrellas</option><option [ngValue]="5">5 estrellas</option></select></label>
+        <label class="image-picker">Cambiar imagen (opcional; JPG, PNG o WebP, máximo 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" (change)="chooseEditImage($event)"></label>
+        <img *ngIf="editImagePreview || editingUmaImageUrl" class="image-preview" [src]="editImagePreview || editingUmaImageUrl" alt="Vista previa de la imagen de la Uma">
+        <fieldset *ngFor="let group of editStatGroups">
+          <legend>{{ group.label }}</legend><div class="stats-inputs"><label *ngFor="let stat of statFields">{{ stat.label }}<input type="number" min="0" max="9999" required [name]="group.key + stat.key" [(ngModel)]="editForm[group.key][stat.key]"></label></div>
+        </fieldset>
+        <fieldset><legend>Aptitudes</legend><div class="stats-inputs"><label *ngFor="let aptitude of aptitudeFields">{{ aptitude.label }}<select [name]="'aptitude' + aptitude.key" [(ngModel)]="editForm.aptitudes[aptitude.key]"><option *ngFor="let rank of aptitudeRanks" [value]="rank">{{ rank }}</option></select></label></div></fieldset>
+        <p *ngIf="editError" class="form-error" role="alert">{{ editError }}</p>
+        <ion-button expand="block" type="submit" [disabled]="editFormRef.invalid || savingUma"><ion-spinner *ngIf="savingUma" name="crescent"></ion-spinner><span *ngIf="!savingUma">Guardar cambios</span></ion-button>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal class="add-uma-modal" [isOpen]="addUmaOpen" (didDismiss)="addUmaOpen = false" aria-labelledby="add-uma-title">
+  <ng-template>
+    <ion-header><ion-toolbar><ion-title id="add-uma-title">Agregar Uma</ion-title><ion-buttons slot="end"><ion-button (click)="addUmaOpen = false" aria-label="Cerrar"><ion-icon name="close-outline" slot="icon-only"></ion-icon></ion-button></ion-buttons></ion-toolbar></ion-header>
+    <ion-content class="ion-padding">
+      <form (ngSubmit)="saveUma()" #umaFormRef="ngForm" class="uma-form">
+        <label>Nombre<input name="name" [(ngModel)]="umaForm.name" required maxlength="150" placeholder="Nombre de la Uma"></label>
+        <label>Rareza<select name="rarity" [(ngModel)]="umaForm.rarity"><option [ngValue]="1">1 estrella</option><option [ngValue]="2">2 estrellas</option><option [ngValue]="3">3 estrellas</option><option [ngValue]="4">4 estrellas</option><option [ngValue]="5">5 estrellas</option></select></label>
+        <fieldset><legend>Estadísticas base</legend><div class="stats-inputs"><label *ngFor="let stat of statFields">{{ stat.label }}<input type="number" min="0" max="9999" required [name]="stat.key" [(ngModel)]="umaForm[stat.key]" /></label></div></fieldset>
+        <label class="image-picker">Imagen (JPG, PNG o WebP, máximo 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" required (change)="chooseImage($event)"></label>
+        <img *ngIf="imagePreview" class="image-preview" [src]="imagePreview" alt="Vista previa de la Uma">
+        <p *ngIf="createError" class="form-error" role="alert">{{ createError }}</p>
+        <ion-button expand="block" type="submit" [disabled]="umaFormRef.invalid || !selectedImage || savingUma"><ion-spinner *ngIf="savingUma" name="crescent"></ion-spinner><span *ngIf="!savingUma">Guardar Uma</span></ion-button>
+      </form>
+    </ion-content>
   </ng-template>
 </ion-modal>

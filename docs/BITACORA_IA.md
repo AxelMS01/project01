@@ -86,3 +86,29 @@ Evidencia (commit, documento o salida de prueba):
 ```
 
 Cuando no exista evidencia de un dato, registrarlo como «no documentado». Separar siempre las pruebas propuestas de las efectivamente ejecutadas.
+
+## Registro de trabajo asistido por IA: catálogo editable
+
+**Fecha:** 25/10/2026.  
+**Herramienta:** Codex.  
+**Solicitante y revisión funcional:** persona desarrolladora del proyecto.  
+**Alcance:** alta y edición de UMAs, persistencia y sincronización de las imágenes y datos con el catálogo móvil.
+
+| Etapa | Solicitud o hallazgo | Trabajo asistido y decisión aplicada | Evidencia y resultado |
+| --- | --- | --- | --- |
+| Alta | Agregar UMAs con nombre, estadísticas e imagen y mostrarlas en móvil tras sincronizar la base de datos. | Se añadió un formulario al catálogo y una ruta PHP que valida JPG/PNG/WebP, almacena el archivo con nombre aleatorio y guarda sus datos en MySQL. La interfaz recarga el catálogo después del alta. | `src/app/tab1/tab1.page.html`, `src/app/tab1/tab1.page.ts`, `src/app/services/uma.service.ts`, `backend/api.php`. |
+| Edición | Permitir cambiar aptitudes, growth rates, valores a 5 estrellas y los datos de las UMAs ya existentes. | Se agregó un editor por tarjeta y una operación de actualización PHP. Los campos opcionales sin valor de 5 estrellas se conservan como nulos. | `src/app/tab1/uma-card.component.html`, `src/app/tab1/tab1.page.html`, `src/app/tab1/tab1.page.ts`, `backend/api.php`. |
+| Imágenes | Permitir reemplazar la imagen durante la edición. | Se incorporó selector con vista previa y endpoint de reemplazo que actualiza la referencia en MySQL y el catálogo vuelve a descargar la imagen. | `src/app/services/uma.service.ts`, `src/app/tab1/tab1.page.html`, `backend/api.php`; imágenes en `backend/public/images`. |
+| Error HTTP 405 | El primer intento de alta no llegaba al endpoint actualizado. | Se identificó que Apache servía una copia antigua desde `C:\xampp\htdocs\backend`; se sincronizó `api.php`. Un POST de diagnóstico alcanzó la validación y respondió 400 por falta de datos, ya no 405. | `C:\xampp\htdocs\backend\api.php` sincronizado con `backend/api.php`. |
+| Error CORS | El navegador rechazaba PUT porque Apache no anunciaba ese método en la respuesta OPTIONS. | Se identificó una copia antigua de `db_config.php`; se sincronizó la configuración CORS. | La preflight OPTIONS respondió 200 e incluyó `GET, POST, PUT, DELETE, OPTIONS`. |
+| Tarjeta repetida | Tras editar una Uma, el catálogo mostró la misma Uma dos veces. | La tabla de aptitudes no tiene unicidad en `uma_id`; el INSERT con `ON DUPLICATE KEY` no podía actualizar. Se cambió a actualización explícita y consolidación de filas; se eliminó la fila redundante generada para Wonder Acute. | La consulta GET mostró una sola entrada para la Uma 116; las filas de aptitudes para esa Uma quedaron en una. |
+
+### Verificaciones de esta sesión
+
+- `php -l backend/api.php`: sin errores de sintaxis.
+- `npx tsc -p tsconfig.app.json --noEmit`: terminó correctamente después de los cambios de edición.
+- GET al catálogo: Wonder Acute aparece una sola vez después de corregir el JOIN.
+- La compilación completa de Angular terminó con `spawn EPERM` en el entorno; no se pudo verificar la compilación de plantillas en esta sesión.
+- La persona desarrolladora probó el flujo en la aplicación e informó los errores 405, CORS y la tarjeta duplicada; esos reportes guiaron las correcciones anteriores.
+
+Este registro resume el trabajo observado en esta sesión. No es una transcripción literal de la conversación ni atribuye a IA tareas anteriores sin evidencia.

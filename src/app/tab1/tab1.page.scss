@@ -42,6 +42,8 @@ button.icon-button:not(:disabled) { cursor: pointer; }
 h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.8px; }
 .page-description { max-width: 540px; margin: 10px 0 0; color: var(--uc-muted); font-size: 13px; line-height: 1.6; }
 .catalog-actions { flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.add-uma-button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1px solid #3d8ce8; border-radius: 10px; background: #1766b7; color: white; font-size: 12px; cursor: pointer; }
+.add-uma-button ion-icon { font-size: 19px; }
 .uma-count { white-space: nowrap; color: #c8d7e9; font-size: 12px; margin-right: 4px; }
 .layout-indicator { color: #74b1ff; background: #172f50; }
 .status-panel, .image-status { padding: 12px 16px; margin: 0 0 18px; border: 1px solid var(--uc-border); border-radius: 10px; color: #bdcde1; background: #101e32; font-size: 12px; line-height: 1.6; }
@@ -54,6 +56,18 @@ h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.8px; }
 .filter-modal { --background: #0d1626; --color: #f5f7fa; --border-radius: 18px; --height: min(85vh, 820px); --width: min(440px, calc(100% - 24px)); }
 .filter-modal ion-toolbar { --background: #111b2b; --color: #f5f7fa; }
 .filter-modal ion-content { --background: #0d1626; --color: #f5f7fa; }
+.add-uma-modal { --background: #0d1626; --color: #f5f7fa; --border-radius: 18px; --height: min(90vh, 760px); --width: min(560px, calc(100% - 24px)); }
+.add-uma-modal ion-toolbar { --background: #111b2b; --color: #f5f7fa; }
+.add-uma-modal ion-content { --background: #0d1626; --color: #f5f7fa; }
+.uma-form { display: grid; gap: 16px; }
+.uma-form label { display: grid; gap: 7px; color: #cbd6e6; font-size: 13px; }
+.uma-form input, .uma-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--uc-border); border-radius: 8px; background: #131e30; color: var(--uc-text); }
+.uma-form fieldset { padding: 12px; border: 1px solid var(--uc-border); border-radius: 10px; }
+.uma-form legend { padding: 0 5px; color: #cbd6e6; font-size: 13px; }
+.stats-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.image-preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; background: #080f1c; }
+.form-error { color: #ff9393; font-size: 13px; }
+.edit-uma-modal { --height: min(94vh, 900px); }
 @media (max-width: 1199px) {
   .catalog-layout { grid-template-columns: minmax(0, 1fr); }
   .catalog-sidebar { display: none; }

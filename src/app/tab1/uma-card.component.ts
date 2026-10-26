@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Uma, UmaStats } from '../models/uma.model';
 import { flash, heart, barbell, flame, school } from 'ionicons/icons';
 
@@ -12,6 +12,7 @@ export type UmaCard = Uma & { statMode: 'base' | 'max' };
 })
 export class UmaCardComponent {
   @Input({ required: true }) uma!: UmaCard;
+  @Output() edit = new EventEmitter<UmaCard>();
   readonly statDefinitions: { key: keyof UmaStats; label: string; icon: string }[] = [
     { key: 'speed', label: 'Speed', icon: flash },
     { key: 'stamina', label: 'Stamina', icon: heart },

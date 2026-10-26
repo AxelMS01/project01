@@ -93,6 +93,183 @@ try {
             }
             break;
 
+        case 'POST':
+            if (($_POST['action'] ?? '') === 'replace_image') {
+                $umaId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+                if (!$umaId || !isset($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK || $_FILES['image']['size'] > 5 * 1024 * 1024) {
+                    http_response_code(400);
+                    echo json_encode(["status" => "error", "message" => "Adjunta una imagen válida de hasta 5 MB."]);
+                    break;
+                }
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['image']['tmp_name']);
+                $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                if (!isset($extensions[$mime]) || getimagesize($_FILES['image']['tmp_name']) === false) {
+                    http_response_code(400);
+                    echo json_encode(["status" => "error", "message" => "La imagen debe ser JPG, PNG o WebP."]);
+                    break;
+                }
+                $find = $conn->prepare('SELECT imagen_url FROM umas WHERE id = :id');
+                $find->execute([':id' => $umaId]);
+                $oldImage = $find->fetchColumn();
+                if ($oldImage === false) {
+                    http_response_code(404);
+                    echo json_encode(["status" => "error", "message" => "Uma no encontrada."]);
+                    break;
+                }
+                $imageName = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+                $imageDir = __DIR__ . '/public/images';
+                $imagePath = $imageDir . '/' . $imageName;
+                if (!is_dir($imageDir) || !is_writable($imageDir) || !move_uploaded_file($_FILES['image']['tmp_name'], $imagePath)) {
+                    http_response_code(500);
+                    echo json_encode(["status" => "error", "message" => "No se pudo guardar la imagen en el servidor."]);
+                    break;
+                }
+                try {
+                    $stmt = $conn->prepare('UPDATE umas SET imagen_url = :imagen WHERE id = :id');
+                    $stmt->execute([':imagen' => $imageName, ':id' => $umaId]);
+                    if (is_string($oldImage) && $oldImage !== '' && basename($oldImage) === $oldImage) {
+                        $oldPath = $imageDir . '/' . $oldImage;
+                        if (is_file($oldPath)) @unlink($oldPath);
+                    }
+                    http_response_code(200);
+                    echo json_encode(["status" => "success", "message" => "Imagen actualizada."]);
+                } catch (Throwable $e) {
+                    @unlink($imagePath);
+                    throw $e;
+                }
+                break;
+            }
+            // Alta de una Uma con imagen multipart/form-data.
+            $name = trim($_POST['name'] ?? '');
+            $rarity = filter_var($_POST['rarity'] ?? null, FILTER_VALIDATE_INT);
+            $stats = ['speed', 'stamina', 'power', 'guts', 'wit'];
+            if ($name === '' || mb_strlen($name) > 150 || $rarity === false || $rarity < 1 || $rarity > 5) {
+                http_response_code(400);
+                echo json_encode(["status" => "error", "message" => "Ingresa un nombre y una rareza válida (1 a 5)."]);
+                break;
+            }
+            if (!isset($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK || $_FILES['image']['size'] > 5 * 1024 * 1024) {
+                http_response_code(400);
+                echo json_encode(["status" => "error", "message" => "Adjunta una imagen válida de hasta 5 MB."]);
+                break;
+            }
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['image']['tmp_name']);
+            $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            if (!isset($extensions[$mime]) || getimagesize($_FILES['image']['tmp_name']) === false) {
+                http_response_code(400);
+                echo json_encode(["status" => "error", "message" => "La imagen debe ser JPG, PNG o WebP."]);
+                break;
+            }
+            $values = [];
+            foreach ($stats as $stat) {
+                $value = filter_var($_POST[$stat] ?? null, FILTER_VALIDATE_INT);
+                if ($value === false || $value < 0 || $value > 9999) {
+                    http_response_code(400);
+                    echo json_encode(["status" => "error", "message" => "Completa las cinco estadísticas con valores de 0 a 9999."]);
+                    break 2;
+                }
+                $values[$stat] = $value;
+            }
+            $imageName = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+            $imageDir = __DIR__ . '/public/images';
+            $imagePath = $imageDir . '/' . $imageName;
+            if (!is_dir($imageDir) || !is_writable($imageDir) || !move_uploaded_file($_FILES['image']['tmp_name'], $imagePath)) {
+                http_response_code(500);
+                echo json_encode(["status" => "error", "message" => "No se pudo guardar la imagen en el servidor."]);
+                break;
+            }
+            try {
+                $conn->beginTransaction();
+                $stmt = $conn->prepare("INSERT INTO umas (nombre, rareza_base, imagen_url, base_speed, base_stamina, base_power, base_guts, base_wit, max_speed, max_stamina, max_power, max_guts, max_wit, growth_speed, growth_stamina, growth_power, growth_guts, growth_wit) VALUES (:nombre, :rareza, :imagen, :speed, :stamina, :power, :guts, :wit, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0)");
+                $stmt->execute([':nombre' => $name, ':rareza' => $rarity, ':imagen' => $imageName] + array_combine(array_map(fn($s) => ':' . $s, $stats), array_values($values)));
+                $umaId = (int)$conn->lastInsertId();
+                $apt = $conn->prepare("INSERT INTO aptitudes (uma_id, turf, dirt, dist_short, dist_mile, dist_medium, dist_long, strat_front, strat_leader, strat_betweener, strat_chaser) VALUES (?, 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G', 'G')");
+                $apt->execute([$umaId]);
+                $conn->commit();
+                http_response_code(201);
+                echo json_encode(["status" => "success", "message" => "Uma creada.", "id" => $umaId]);
+            } catch (Throwable $e) {
+                if ($conn->inTransaction()) $conn->rollBack();
+                @unlink($imagePath);
+                throw $e;
+            }
+            break;
+
+        case 'PUT':
+            $input = json_decode(file_get_contents('php://input'), true);
+            $umaId = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT);
+            $name = trim($input['name'] ?? '');
+            $rarity = filter_var($input['rarity'] ?? null, FILTER_VALIDATE_INT);
+            $statKeys = ['speed', 'stamina', 'power', 'guts', 'wit'];
+            $aptitudeKeys = ['turf', 'dirt', 'short', 'mile', 'medium', 'long', 'front', 'leader', 'betweener', 'chaser'];
+            if (!$umaId || $name === '' || mb_strlen($name) > 150 || $rarity === false || $rarity < 1 || $rarity > 5) {
+                http_response_code(400);
+                echo json_encode(["status" => "error", "message" => "Datos de la Uma inválidos."]);
+                break;
+            }
+            foreach (['baseStats', 'maxStats', 'growthRates'] as $group) {
+                foreach ($statKeys as $stat) {
+                    $value = $input[$group][$stat] ?? null;
+                    if ($group === 'maxStats' && ($value === null || $value === '')) continue;
+                    if (filter_var($value, FILTER_VALIDATE_INT) === false || $value < 0 || $value > 9999) {
+                        http_response_code(400);
+                        echo json_encode(["status" => "error", "message" => "Revisa las estadísticas y growth rates (0 a 9999)."]);
+                        break 3;
+                    }
+                }
+            }
+            $validRanks = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S'];
+            foreach ($aptitudeKeys as $key) {
+                if (!in_array(strtoupper($input['aptitudes'][$key] ?? ''), $validRanks, true)) {
+                    http_response_code(400);
+                    echo json_encode(["status" => "error", "message" => "Selecciona un rango válido para cada aptitud."]);
+                    break 2;
+                }
+            }
+            try {
+                $conn->beginTransaction();
+                $set = ['nombre = :nombre', 'rareza_base = :rareza'];
+                $params = [':nombre' => $name, ':rareza' => $rarity, ':id' => $umaId];
+                foreach ($statKeys as $stat) {
+                    foreach (['baseStats' => 'base_', 'maxStats' => 'max_', 'growthRates' => 'growth_'] as $group => $prefix) {
+                        $column = $prefix . $stat;
+                        $set[] = "$column = :$column";
+                        $value = $input[$group][$stat] ?? null;
+                        $params[":" . $column] = ($group === 'maxStats' && ($value === '' || $value === null)) ? null : (int)$value;
+                    }
+                }
+                $stmt = $conn->prepare('UPDATE umas SET ' . implode(', ', $set) . ' WHERE id = :id');
+                $stmt->execute($params);
+                $aptColumns = ['turf' => 'turf', 'dirt' => 'dirt', 'short' => 'dist_short', 'mile' => 'dist_mile', 'medium' => 'dist_medium', 'long' => 'dist_long', 'front' => 'strat_front', 'leader' => 'strat_leader', 'betweener' => 'strat_betweener', 'chaser' => 'strat_chaser'];
+                $aptParams = [':id' => $umaId];
+                foreach ($aptColumns as $key => $column) $aptParams[':' . $key] = strtoupper($input['aptitudes'][$key]);
+                // aptitudes.uma_id no es único en algunas instalaciones. Actualiza la fila
+                // existente y consolida duplicados para que el JOIN no repita la Uma.
+                $findApt = $conn->prepare('SELECT id FROM aptitudes WHERE uma_id = :id ORDER BY id DESC');
+                $findApt->execute([':id' => $umaId]);
+                $aptIds = $findApt->fetchAll(PDO::FETCH_COLUMN);
+                $columns = array_values($aptColumns);
+                if ($aptIds) {
+                    $aptId = (int)$aptIds[0];
+                    $setApt = implode(', ', array_map(fn($column, $key) => "$column = :$key", $columns, array_keys($aptColumns)));
+                    $updateApt = $conn->prepare("UPDATE aptitudes SET $setApt WHERE id = :apt_id");
+                    $aptUpdateParams = [':apt_id' => $aptId];
+                    foreach ($aptColumns as $key => $column) $aptUpdateParams[':' . $key] = $aptParams[':' . $key];
+                    $updateApt->execute($aptUpdateParams);
+                    $deleteApt = $conn->prepare('DELETE FROM aptitudes WHERE uma_id = :id AND id <> :apt_id');
+                    $deleteApt->execute([':id' => $umaId, ':apt_id' => $aptId]);
+                } else {
+                    $insert = $conn->prepare('INSERT INTO aptitudes (uma_id, ' . implode(', ', $columns) . ') VALUES (:id, ' . implode(', ', array_map(fn($key) => ':' . $key, array_keys($aptColumns))) . ')');
+                    $insert->execute($aptParams);
+                }
+                $conn->commit();
+                echo json_encode(["status" => "success", "message" => "Uma actualizada."]);
+            } catch (Throwable $e) {
+                if ($conn->inTransaction()) $conn->rollBack();
+                throw $e;
+            }
+            break;
+
         default:
             http_response_code(405);
             echo json_encode(["status" => "error", "message" => "Método HTTP no permitido."]);

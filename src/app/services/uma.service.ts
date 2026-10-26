@@ -6,6 +6,7 @@ import { getApiBaseUrl } from './api.config';
 import { ConnectionService } from './connection.service';
 import { DataError, dataErrorMessage } from './data-error';
 import { ImageCacheService } from './image-cache.service';
+import { UmaAptitudes, UmaStats } from '../models/uma.model';
 
 export interface UmaFetchResult {
   data: Uma[];
@@ -35,6 +36,37 @@ export class UmaService {
 
   private readonly connection = inject(ConnectionService);
   private readonly images = inject(ImageCacheService);
+
+  async createUma(form: FormData): Promise<void> {
+    try {
+      const response = await this.api.post(`${getApiBaseUrl()}/api.php`, form);
+      if (response.data?.status !== 'success') throw new DataError(response.data?.message || 'No se pudo guardar la Uma.');
+    } catch (error) {
+      throw new DataError(dataErrorMessage(error));
+    }
+  }
+
+  async updateUma(input: { id: number; name: string; rarity: number; baseStats: UmaStats; maxStats: { [K in keyof UmaStats]: number | null }; growthRates: UmaStats; aptitudes: UmaAptitudes }): Promise<void> {
+    try {
+      const response = await this.api.put(`${getApiBaseUrl()}/api.php`, input);
+      if (response.data?.status !== 'success') throw new DataError(response.data?.message || 'No se pudo actualizar la Uma.');
+    } catch (error) {
+      throw new DataError(dataErrorMessage(error));
+    }
+  }
+
+  async replaceUmaImage(id: number, image: File): Promise<void> {
+    const form = new FormData();
+    form.append('action', 'replace_image');
+    form.append('id', String(id));
+    form.append('image', image);
+    try {
+      const response = await this.api.post(`${getApiBaseUrl()}/api.php`, form);
+      if (response.data?.status !== 'success') throw new DataError(response.data?.message || 'No se pudo cambiar la imagen.');
+    } catch (error) {
+      throw new DataError(dataErrorMessage(error));
+    }
+  }
 
   /** Red primero; ante desconexión o fallo usa la última copia válida, incluso vacía. */
   async getUmas(): Promise<UmaFetchResult> {

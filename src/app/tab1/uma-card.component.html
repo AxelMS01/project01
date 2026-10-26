@@ -5,6 +5,7 @@
   <ion-card-header>
     <div class="card-heading">
       <ion-card-title>{{ uma.name }}</ion-card-title>
+      <ion-button fill="clear" size="small" (click)="edit.emit(uma)" [attr.aria-label]="'Editar ' + uma.name"><ion-icon name="create-outline" slot="start"></ion-icon>Editar</ion-button>
       <ion-badge class="rarity-badge" [attr.aria-label]="(uma.rareza_base ?? uma.rarity) + ' estrellas'">
         {{ getRarityStars(uma.rareza_base ?? uma.rarity) }}
       </ion-badge>
