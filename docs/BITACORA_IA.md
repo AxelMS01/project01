@@ -1,5 +1,13 @@
 # Bitácora de desarrollo asistido por IA
 
+## Verificación del 5 de noviembre de 2026
+
+Posteriormente, a solicitud del usuario, Codex preparó [GUION_EXPOSICION.md](GUION_EXPOSICION.md), con las ubicaciones de las funcionalidades y una demostración. Modificó el listado GET de `backend/formulario-contacto.php` para agregar `total: count($rows)` a la respuesta JSON, actualizó su contrato en `ENTREGA_REST.md` y agregó la comprobación de `total` en `e2e/contacts.spec.ts`. La sintaxis PHP y las dos pruebas de integración de contactos pasaron; el mensaje ficticio de prueba fue eliminado. La modificación está en el código del proyecto; no se actualizó la copia instalada en XAMPP.
+
+A petición del usuario, Codex ejecutó compilación, comprobaciones TypeScript, 66 pruebas unitarias, nueve pruebas de integración con Chromium y PHP/MySQL reales, validación de sintaxis PHP, análisis de estilo y compilación Android. Detectó y corrigió una reconexión perdida mientras se presentaba el aviso de guardado de contacto; agregó una prueba de regresión y confirmó el envío real sin duplicados en el caso probado. Se generó un APK debug actualizado con firma verificada.
+
+Resultado: 66 pruebas unitarias aprobadas; siete pruebas de integración aprobadas y dos fallidas por tabla de afinidades ausente y CORS de imágenes web. Se documentaron además la copia anterior del backend de contactos servida en 8088, 68 errores de estilo y la falta de un dispositivo Android conectado. No se declaró funcionamiento óptimo ni validación física del APK. El informe, alcance, limitaciones y evidencias están en [verificacion-2026-11-05/INFORME.md](verificacion-2026-11-05/INFORME.md).
+
 **Proyecto:** Uma Musume Companion App (`project01`).  
 **Periodo documentado:** 1 de septiembre al 1 de octubre de 2026.  
 **Fecha de elaboración:** 1 de octubre de 2026.  

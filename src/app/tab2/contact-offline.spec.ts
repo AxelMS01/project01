@@ -47,6 +47,23 @@ describe('Contacto y almacenamiento temporal', () => {
     expect(page.isLoading).toBe(false);
   });
 
+  it('sincroniza si la red vuelve mientras se presenta el aviso de guardado', async () => {
+    page.ngOnInit();
+    connection.online.set(false);
+    let finishNotice!: () => void;
+    const notice = new Promise<void>(resolve => { finishNotice = resolve; });
+    toast.create.mockResolvedValueOnce({ present: vi.fn(() => notice) });
+    const submission = page.onSubmit();
+    await vi.waitFor(() => expect(page.pendingCount).toBe(1));
+    window.dispatchEvent(new Event('online'));
+    expect(axios.post).not.toHaveBeenCalled();
+    finishNotice();
+    await submission;
+    await vi.waitFor(() => expect(page.pendingCount).toBe(0));
+    expect(axios.post).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual([]);
+  });
+
   it('no sobrescribe una cola corrupta', async () => {
     localStorage.setItem(key, '{roto');
     connection.online.set(false);

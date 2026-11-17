@@ -2,6 +2,12 @@ import { test, expect } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 test('API valida datos, métodos, IDs y preflight', async ({ request }) => {
   const api = 'http://127.0.0.1:8089/backend/formulario-contacto.php';
+  const listing = await request.get(api);
+  expect(listing.status()).toBe(200);
+  const body = await listing.json();
+  expect(body.status).toBe('success');
+  expect(Array.isArray(body.data)).toBe(true);
+  expect(body.total).toBe(body.data.length);
   expect((await request.post(api, { data: { nombre: 'Demo' } })).status()).toBe(400);
   expect((await request.post(api, { data: { nombre: 'Demo', apellido: 'REST', email: 'inválido', mensaje: 'Prueba' } })).status()).toBe(400);
   expect((await request.put(api, { data: {} })).status()).toBe(400);

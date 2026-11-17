@@ -1,0 +1,489 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\unit01\\project01\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--reporter=list,json",
+      "--output=test-results"
+    ],
+    "configFile": "C:\\unit01\\project01\\playwright.config.ts",
+    "rootDir": "C:/unit01/project01/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/unit01/project01/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/unit01/project01/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\unit01\\project01\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "C:\\unit01\\project01\\e2e",
+        "snapshotDir": "C:\\unit01\\project01\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4205",
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "contacts.spec.ts",
+      "file": "contacts.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "API valida datos, métodos, IDs y preflight",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:36.470Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d4f599884e8d1f281150-383397707fd7fce39c6e",
+          "file": "contacts.spec.ts",
+          "line": 3,
+          "column": 5
+        },
+        {
+          "title": "CRUD real y estados de carga y error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3732,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:36.618Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d4f599884e8d1f281150-064d19749eb680e5a095",
+          "file": "contacts.spec.ts",
+          "line": 16,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "runtime.spec.ts",
+      "file": "runtime.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "catálogo real: contrato y detalle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 293,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:41.672Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-06d3050c82a0eaf42e76",
+          "file": "runtime.spec.ts",
+          "line": 12,
+          "column": 5
+        },
+        {
+          "title": "compatibilidad: endpoint y tabla de afinidades disponibles",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 23,
+                  "error": {
+                    "message": "Error: {\"status\":\"error\",\"message\":\"Error interno en el servidor: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'app_db.afinidad_herencia' doesn't exist\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m500\u001b[39m",
+                    "stack": "Error: {\"status\":\"error\",\"message\":\"Error interno en el servidor: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'app_db.afinidad_herencia' doesn't exist\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n    at C:\\unit01\\project01\\e2e\\runtime.spec.ts:36:52",
+                    "location": {
+                      "file": "C:\\unit01\\project01\\e2e\\runtime.spec.ts",
+                      "column": 52,
+                      "line": 36
+                    },
+                    "snippet": "  34 | test('compatibilidad: endpoint y tabla de afinidades disponibles', async ({ request }) => {\n  35 |   const response = await request.get(`${backend}/api.php?action=compatibility&id=1`);\n> 36 |   expect(response.status(), await response.text()).toBe(200);\n     |                                                    ^\n  37 |   expect(Array.isArray((await response.json()).data)).toBe(true);\n  38 | });\n  39 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\unit01\\project01\\e2e\\runtime.spec.ts",
+                        "column": 52,
+                        "line": 36
+                      },
+                      "message": "Error: {\"status\":\"error\",\"message\":\"Error interno en el servidor: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'app_db.afinidad_herencia' doesn't exist\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m500\u001b[39m\n\n  34 | test('compatibilidad: endpoint y tabla de afinidades disponibles', async ({ request }) => {\n  35 |   const response = await request.get(`${backend}/api.php?action=compatibility&id=1`);\n> 36 |   expect(response.status(), await response.text()).toBe(200);\n     |                                                    ^\n  37 |   expect(Array.isArray((await response.json()).data)).toBe(true);\n  38 | });\n  39 |\n    at C:\\unit01\\project01\\e2e\\runtime.spec.ts:36:52"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:41.975Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\unit01\\project01\\test-results\\runtime-compatibilidad-end-7ab8f-a-de-afinidades-disponibles\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\unit01\\project01\\e2e\\runtime.spec.ts",
+                    "column": 52,
+                    "line": 36
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-7ca641929b1ab73ce8f8",
+          "file": "runtime.spec.ts",
+          "line": 34,
+          "column": 5
+        },
+        {
+          "title": "login: guard, credenciales incorrectas y formulario sin conexión",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 913,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:42.713Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-70de944fd0e9266462fb",
+          "file": "runtime.spec.ts",
+          "line": 40,
+          "column": 5
+        },
+        {
+          "title": "catálogo en navegador: datos persistentes, vista móvil y recuperación",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2674,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "Catálogo: 102 tarjetas en 991 ms\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:43.792Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-2c02a166972e0020b386",
+          "file": "runtime.spec.ts",
+          "line": 57,
+          "column": 5
+        },
+        {
+          "title": "imágenes en web de producción: guardado completo y reapertura sin backend",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6062,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.image-status')\nExpected substring: \u001b[32m\"Catálogo e imágenes disponibles sin conexión\"\u001b[39m\nReceived string:    \u001b[31m\"Imágenes guardadas: 0 de 102. Conéctate y pulsa Actualizar para completar la descarga.\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('.image-status') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.image-status')\u001b[22m\n\u001b[2m    13 × locator resolved to <p role=\"status\" aria-live=\"polite\" class=\"image-status\" _ngcontent-ng-c4241392787=\"\">Imágenes guardadas: 0 de 102. Conéctate y pulsa A…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Imágenes guardadas: 0 de 102. Conéctate y pulsa Actualizar para completar la descarga.\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.image-status')\nExpected substring: \u001b[32m\"Catálogo e imágenes disponibles sin conexión\"\u001b[39m\nReceived string:    \u001b[31m\"Imágenes guardadas: 0 de 102. Conéctate y pulsa Actualizar para completar la descarga.\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('.image-status') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.image-status')\u001b[22m\n\u001b[2m    13 × locator resolved to <p role=\"status\" aria-live=\"polite\" class=\"image-status\" _ngcontent-ng-c4241392787=\"\">Imágenes guardadas: 0 de 102. Conéctate y pulsa A…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Imágenes guardadas: 0 de 102. Conéctate y pulsa Actualizar para completar la descarga.\"\u001b[22m\n\n    at C:\\unit01\\project01\\e2e\\runtime.spec.ts:93:47",
+                    "location": {
+                      "file": "C:\\unit01\\project01\\e2e\\runtime.spec.ts",
+                      "column": 47,
+                      "line": 93
+                    },
+                    "snippet": "  91 |   await expect(page.locator('.directory-grid app-uma-card').first()).toBeVisible({ timeout: 30000 });\n  92 |   const count = await page.locator('.directory-grid app-uma-card').count();\n> 93 |   await expect(page.locator('.image-status')).toContainText('Catálogo e imágenes disponibles sin conexión');\n     |                                               ^\n  94 |   const stored = await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('offline_uma_image_v1_')).length);\n  95 |   expect(stored).toBe(count);\n  96 |   await page.route('**/backend/**', route => route.abort('failed'));"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\unit01\\project01\\e2e\\runtime.spec.ts",
+                        "column": 47,
+                        "line": 93
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.image-status')\nExpected substring: \u001b[32m\"Catálogo e imágenes disponibles sin conexión\"\u001b[39m\nReceived string:    \u001b[31m\"Imágenes guardadas: 0 de 102. Conéctate y pulsa Actualizar para completar la descarga.\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('.image-status') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.image-status')\u001b[22m\n\u001b[2m    13 × locator resolved to <p role=\"status\" aria-live=\"polite\" class=\"image-status\" _ngcontent-ng-c4241392787=\"\">Imágenes guardadas: 0 de 102. Conéctate y pulsa A…</p>\u001b[22m\n\u001b[2m       - unexpected value \"Imágenes guardadas: 0 de 102. Conéctate y pulsa Actualizar para completar la descarga.\"\u001b[22m\n\n\n  91 |   await expect(page.locator('.directory-grid app-uma-card').first()).toBeVisible({ timeout: 30000 });\n  92 |   const count = await page.locator('.directory-grid app-uma-card').count();\n> 93 |   await expect(page.locator('.image-status')).toContainText('Catálogo e imágenes disponibles sin conexión');\n     |                                               ^\n  94 |   const stored = await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('offline_uma_image_v1_')).length);\n  95 |   expect(stored).toBe(count);\n  96 |   await page.route('**/backend/**', route => route.abort('failed'));\n    at C:\\unit01\\project01\\e2e\\runtime.spec.ts:93:47"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:46.481Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\unit01\\project01\\test-results\\runtime-imágenes-en-web-de-b05b9-to-y-reapertura-sin-backend\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\unit01\\project01\\e2e\\runtime.spec.ts",
+                    "column": 47,
+                    "line": 93
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-4481c198f6777b8fdafb",
+          "file": "runtime.spec.ts",
+          "line": 88,
+          "column": 5
+        },
+        {
+          "title": "contacto: cola persistente sin red y sincronización real sin duplicados",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1410,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:53.326Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-e9d39c138a271fe75e9e",
+          "file": "runtime.spec.ts",
+          "line": 102,
+          "column": 5
+        },
+        {
+          "title": "perfil: edición local persistente y cierre de sesión",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1997,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-05T17:37:54.884Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ca9246177367606c6c3b-cd431ec824f914303d06",
+          "file": "runtime.spec.ts",
+          "line": 132,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-05T17:37:35.163Z",
+    "duration": 22481.718999999997,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

@@ -50,6 +50,16 @@
           </ion-item>
         </ion-list>
 
+        <ion-list class="ion-margin-top" lines="none">
+          <ion-item routerLink="/contactos" [detail]="true" aria-label="Abrir mis mensajes">
+            <ion-icon name="mail-outline" slot="start" color="primary"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <h3>Mensajes</h3>
+              <p>Consulta y administra tus mensajes.</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+
         <!-- Acciones CRUD de Persistencia -->
         <div class="actions-container ion-margin-top">
           <!-- MODIFICACIÓN (UPDATE) -->

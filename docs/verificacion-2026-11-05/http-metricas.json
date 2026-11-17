@@ -1,0 +1,13 @@
+{
+  "catalog_records": 102,
+  "unique_images": 102,
+  "images_http_200": 102,
+  "images_with_cors": 0,
+  "image_errors": [],
+  "catalog_latency_ms": {
+    "samples": 20,
+    "median": 18.560000000000002,
+    "p95": 31.2,
+    "max": 42.96
+  }
+}

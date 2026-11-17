@@ -77,7 +77,15 @@ export class Tab2Page implements OnInit, OnDestroy {
       await this.presentToast(this.statusMessage, 'danger');
     } finally {
       this.isLoading = false;
-      if (!this.destroyed) this.cdr.detectChanges();
+      if (!this.destroyed) {
+        this.cdr.detectChanges();
+        // La red puede volver mientras se presenta el aviso de guardado.
+        // En ese momento el listener online encuentra isLoading=true;
+        // se retoma la cola al terminar el envío/guardado en curso.
+        if (this.connection.online() && this.pendingCount > 0) {
+          void this.syncPendingMessages();
+        }
+      }
     }
   }
 

@@ -32,7 +32,7 @@ Ruta: `/backend/formulario-contacto.php`.
 
 | Método | Parámetros/cuerpo | Respuesta |
 | --- | --- | --- |
-| GET | Sin parámetros | 200 `{ status: "success", data: Contact[] }` |
+| GET | Sin parámetros | 200 `{ status: "success", total: number, data: Contact[] }` |
 | GET | `?id=123` | 200 con un mensaje; 404 si no existe |
 | POST | JSON con `nombre`, `apellido`, `email`, `mensaje` | 201 `{ status, id, data, message }` |
 | PUT | `?id=123` y JSON con los cuatro campos | 200 `{ status, id, data, message }` |
@@ -40,6 +40,8 @@ Ruta: `/backend/formulario-contacto.php`.
 | OPTIONS | Preflight | 200 y encabezados CORS con GET, POST, PUT, DELETE |
 
 Se conservan `id` y `message` del POST para no romper el formulario de contacto ni su cola offline. El servidor valida campos, longitudes, email e IDs, utiliza consultas preparadas y devuelve 400/404/405/500 según corresponda. Las operaciones sobre registros existentes utilizan transacciones. PATCH no se necesita porque se eligió PUT.
+
+El listado incluye `total`, calculado con `count($rows)`: representa el número de mensajes incluidos en `data`. Se agregó como demostración de modificación del endpoint el 5 de noviembre de 2026. La interfaz actual sigue leyendo `data`; este campo adicional permite conocer el total sin cambiar esa integración.
 
 ## Verificación y capturas
 

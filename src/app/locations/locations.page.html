@@ -1,0 +1,91 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Real World Locations</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="locations-shell">
+    <header class="hero">
+      <span class="eyebrow">UMA MUSUME · MÁS ALLÁ DE LA PISTA</span>
+      <h1>Uma Musume: Real World Locations</h1>
+      <p>Descubre los hipódromos de Japón y las historias detrás de tus personajes favoritos, estés donde estés.</p>
+      <span class="race-tag">4 destinos · Japón · Explora a tu ritmo</span>
+    </header>
+
+    @if (!connection.online()) {
+      <p class="notice" role="status">Sin conexión a Internet. El catálogo y las distancias siguen disponibles. El mapa necesita red para cargar mosaicos; el GPS puede tardar más.</p>
+    }
+
+    <section class="panel" aria-labelledby="my-location">
+      <span class="eyebrow">01 · TU PUNTO DE PARTIDA</span>
+      <h2 id="my-location">Mi ubicación</h2>
+      <p>Consulta tu posición una sola vez para calcular distancias. No se guarda ni se envía a nuestros servidores. Puedes explorar sin conceder permisos.</p>
+      <ion-button (click)="obtainLocation()" [disabled]="geo.status() === 'loading'">
+        @if (geo.status() === 'loading') { <ion-spinner name="crescent" aria-hidden="true" /> }
+        {{ geo.status() === 'loading' ? 'Obteniendo ubicación…' : geo.status() === 'error' ? 'Volver a intentar' : 'Obtener mi ubicación' }}
+      </ion-button>
+      <div aria-live="polite" [attr.aria-busy]="geo.status() === 'loading'">
+        @if (geo.status() === 'loading') { <p>Esperando la autorización y la señal del dispositivo…</p> }
+        @if (geo.position(); as position) {
+          <dl class="coordinates">
+            <div><dt>Latitud</dt><dd data-testid="latitude">{{ position.latitude | number:'1.6-6':'es' }}</dd></div>
+            <div><dt>Longitud</dt><dd data-testid="longitude">{{ position.longitude | number:'1.6-6':'es' }}</dd></div>
+            <div><dt>Precisión reportada</dt><dd>± {{ position.accuracy | number:'1.0-0':'es' }} m</dd></div>
+          </dl>
+          <p>Lectura obtenida: {{ position.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}. Pulsa el botón para actualizarla.</p>
+          @if (position.approximate) { <p class="notice">El dispositivo proporcionó una ubicación aproximada o de baja precisión. Puedes usarla sin activar la ubicación precisa; las distancias tienen mayor margen de error.</p> }
+        }
+      </div>
+      @if (geo.error(); as error) { <p class="notice error" role="alert">{{ error.message }}</p> }
+    </section>
+
+    <section aria-labelledby="places-heading">
+      <div class="section-heading">
+        <div><span class="eyebrow">02 · SIGUE LAS HUELLAS DE LAS LEYENDAS</span><h2 id="places-heading">Lugares reales de Uma Musume</h2></div>
+        <label class="sort">Ordenar por
+          <select [ngModel]="order()" (ngModelChange)="order.set($event)" aria-label="Ordenar lugares">
+            <option value="name">Nombre</option>
+            <option value="distance" [disabled]="!geo.position()">Distancia</option>
+          </select>
+        </label>
+      </div>
+      <p>Las distancias son aproximadas en línea recta, no distancias de una ruta. No necesitas estar en Japón.</p>
+      @if (!geo.position()) { <p>Obtén tu ubicación si deseas ver distancias y ordenar por proximidad.</p> }
+      <div class="places-grid">
+        @for (place of locations(); track place.id; let index = $index) {
+          <article class="place-card" [attr.data-place-id]="place.id">
+            @if (place.imageUrl) { <img [src]="place.imageUrl" [alt]="place.name" loading="lazy" (error)="$any($event.target).hidden = true"> }
+            <div class="card-top"><span class="bib">{{ index + 1 | number:'2.0-0' }}</span><span class="race-tag">Hipódromo · Historia del caballo real</span></div>
+            <h3>{{ place.name }}</h3>
+            <p class="address">{{ place.city }}, {{ place.prefecture }}, {{ place.country }}</p>
+            <p>{{ place.description }}</p>
+            <dl><div><dt>Personaje</dt><dd>{{ place.character }}</dd></div><div><dt>Obra relacionada</dt><dd>{{ place.work }}</dd></div></dl>
+            <p class="relation">{{ place.relationNote }}</p>
+            @if (place.distance !== null) { <p class="distance">≈ {{ place.distance | number:'1.1-1':'es' }} km <small>en línea recta</small></p> }
+            <div class="card-actions">
+              <ion-button size="small" (click)="showOnMap(place)">Ver en el mapa</ion-button>
+              <a [href]="mapsUrl(place)" target="_blank" rel="noopener noreferrer">Abrir Google Maps ↗</a>
+            </div>
+            <details><summary>Fuentes y coordenadas</summary><p>{{ place.coordinateNote }}</p><ul>@for (source of place.sources; track source.url) { <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }} ↗</a></li> }</ul></details>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section #mapSection class="panel map-panel" aria-labelledby="map-heading">
+      <span class="eyebrow">03 · EXPLORA JAPÓN</span><h2 id="map-heading">Mapa de lugares</h2>
+      <p>Selecciona un marcador para ver el lugar. Los puntos son aproximados y no indican la entrada al recinto.</p>
+      <p class="privacy-note">Los mosaicos se descargan de OpenStreetMap. Tu posición no se muestra en este mapa. Al abrir Google Maps se envían únicamente las coordenadas del destino.</p>
+      @if (mapError()) { <p class="notice error" role="alert">{{ mapError() }}</p> }
+      @if (mapError() || !connection.online()) { <ion-button fill="outline" (click)="retryMap()">Reintentar mapa</ion-button> }
+      <div #mapContainer class="location-map" role="region" aria-label="Mapa interactivo de los cuatro hipódromos de Japón"></div>
+      @if (selected(); as place) {
+        <div class="selected-place" aria-live="polite">
+          <h3>{{ place.name }}</h3><p>{{ place.city }}, {{ place.prefecture }} · {{ place.character }}</p>
+          <p>{{ place.work }}</p><a [href]="mapsUrl(place)" target="_blank" rel="noopener noreferrer">Abrir {{ place.name }} en Google Maps ↗</a>
+        </div>
+      }
+    </section>
+  </main>
+</ion-content>

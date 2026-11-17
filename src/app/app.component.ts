@@ -18,7 +18,7 @@ import {
   mail,
   searchOutline, heartOutline, settingsOutline, personOutline,
   chevronForwardOutline, gridOutline, gitNetworkOutline, copyOutline,
-  constructOutline, mailOutline, optionsOutline, closeOutline
+  constructOutline, mailOutline, optionsOutline, closeOutline, mapOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -32,7 +32,7 @@ export class AppComponent {
     addIcons({
       searchOutline, heartOutline, settingsOutline, personOutline,
       chevronForwardOutline, gridOutline, gitNetworkOutline, copyOutline,
-      constructOutline, mailOutline, optionsOutline, closeOutline,
+      constructOutline, mailOutline, optionsOutline, closeOutline, mapOutline,
       'logo-facebook': logoFacebook,
       'logo-google': logoGoogle,
       'logo-twitter': logoTwitter,
