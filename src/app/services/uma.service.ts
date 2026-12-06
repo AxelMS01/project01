@@ -7,6 +7,7 @@ import { ConnectionService } from './connection.service';
 import { DataError, dataErrorMessage } from './data-error';
 import { ImageCacheService } from './image-cache.service';
 import { UmaAptitudes, UmaStats } from '../models/uma.model';
+import { CatalogDatabaseService } from './catalog-database.service';
 
 export interface UmaFetchResult {
   data: Uma[];
@@ -36,6 +37,7 @@ export class UmaService {
 
   private readonly connection = inject(ConnectionService);
   private readonly images = inject(ImageCacheService);
+  private readonly database = inject(CatalogDatabaseService);
 
   async createUma(form: FormData): Promise<void> {
     try {
@@ -80,14 +82,20 @@ export class UmaService {
         data: response.data.data, fromCache: false, timestamp: new Date().toISOString()
       };
       try {
-        // Una escritura mantiene unidos los datos y su fecha.
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ version: 1, data: result.data, timestamp: result.timestamp }));
+        if (this.database.isAndroid()) {
+          await this.database.save({ data: result.data, timestamp: result.timestamp! });
+          localStorage.removeItem(CACHE_KEY);
+          localStorage.removeItem('offline_cached_umas_timestamp');
+        } else {
+          // Una escritura mantiene unidos los datos y su fecha.
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ version: 1, data: result.data, timestamp: result.timestamp }));
+        }
       } catch {
         result.warning = 'Datos actualizados, pero no se pudo guardar una copia para usar sin conexión.';
       }
       return this.withImages(result, true, !result.warning);
     } catch (error) {
-      const cached = this.readCache();
+      const cached = await this.readOfflineCache();
       if (cached) return this.withImages({ ...cached, fromCache: true, warning: dataErrorMessage(error) }, false, true);
       throw new DataError(`${dataErrorMessage(error)} No hay una copia local válida. Conéctate y pulsa Reintentar para descargar el catálogo.`);
     }
@@ -122,6 +130,32 @@ export class UmaService {
       return { data: saved.data, timestamp: new Date(saved.timestamp).toLocaleString() };
     } catch {
       return null;
+    }
+  }
+
+  private async readOfflineCache(): Promise<{ data: Uma[]; timestamp: string | null } | null> {
+    if (!this.database.isAndroid()) return this.readCache();
+    try {
+      const saved = await this.database.read();
+      if (saved.found) {
+        if (!isUmaList(saved.data) || typeof saved.timestamp !== 'string' || (saved.timestamp !== '' && !Number.isFinite(Date.parse(saved.timestamp)))) return null;
+        return { data: saved.data, timestamp: saved.timestamp ? new Date(saved.timestamp).toLocaleString() : null };
+      }
+      // Upgrade existing installations without deleting the old copy until SQLite confirms the write.
+      const legacy = this.readCache();
+      if (!legacy) return null;
+      const raw = localStorage.getItem(CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const legacyTime = Array.isArray(parsed) ? localStorage.getItem('offline_cached_umas_timestamp') : parsed?.timestamp;
+      const timestamp = typeof legacyTime === 'string' && Number.isFinite(Date.parse(legacyTime)) ? new Date(legacyTime).toISOString() : '';
+      try {
+        await this.database.save({ data: legacy.data, timestamp });
+        localStorage.removeItem(CACHE_KEY);
+        localStorage.removeItem('offline_cached_umas_timestamp');
+      } catch { /* Keep the old valid copy if migration fails. */ }
+      return legacy;
+    } catch {
+      return this.readCache();
     }
   }
 

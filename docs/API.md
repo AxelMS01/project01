@@ -1,6 +1,6 @@
 # API: endpoints y consumo desde Ionic/Angular
 
-Esta guía describe el código actual del proyecto. El backend está implementado en **PHP con PDO y MySQL** y el frontend hace peticiones con **Axios**. Las rutas de Express mencionadas en el README original corresponden al planteamiento inicial, no a los endpoints actuales.
+Esta guía describe el backend en **PHP con PDO y MySQL** y el consumo de las pantallas que utilizan **Axios**. Las rutas de Express mencionadas en la propuesta original corresponden al planteamiento inicial. Desde el 5 de diciembre de 2026 el catálogo Android se almacena en SQLite; las referencias posteriores a la caché de catálogo en `localStorage` describen el navegador y la implementación anterior. Consulta el [README](../README.md) para el estado actual.
 
 ## 1. Dónde está cada pieza
 

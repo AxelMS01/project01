@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { AlertController, ToastController } from '@ionic/angular';
 import { AuthService, User } from '../services/auth.service';
 import { ImageCacheService } from '../services/image-cache.service';
+import { CatalogDatabaseService } from '../services/catalog-database.service';
 
 @Component({
   selector: 'app-tab3',
@@ -12,12 +13,11 @@ import { ImageCacheService } from '../services/image-cache.service';
 export class Tab3Page implements OnInit {
   user: User | null = null;
 
-  constructor(
-    public authService: AuthService,
-    private alertCtrl: AlertController,
-    private toastCtrl: ToastController,
-    private imageCache: ImageCacheService
-  ) {}
+  public authService = inject(AuthService);
+  private alertCtrl = inject(AlertController);
+  private toastCtrl = inject(ToastController);
+  private imageCache = inject(ImageCacheService);
+  private catalogDatabase = inject(CatalogDatabaseService);
 
   ngOnInit() {
     this.loadUser();
@@ -95,9 +95,10 @@ export class Tab3Page implements OnInit {
           handler: async () => {
             try {
               await this.imageCache.clear();
+              if (this.catalogDatabase.isAndroid()) await this.catalogDatabase.clear();
             } catch {
               const errorToast = await this.toastCtrl.create({
-                message: 'No se pudieron eliminar las imágenes guardadas. Intenta de nuevo.',
+                message: 'No se pudo eliminar toda la caché guardada. Intenta de nuevo.',
                 duration: 3000, color: 'warning'
               });
               await errorToast.present();

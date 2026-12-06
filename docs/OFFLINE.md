@@ -1,5 +1,7 @@
 ﻿# Conexión, errores y uso sin conexión
 
+> **Actualización del 5 de diciembre de 2026:** en Android el catálogo se guarda ahora en SQLite, con migración de la copia anterior de `localStorage`. En navegador se conserva `localStorage`. Las referencias posteriores a `localStorage` como almacenamiento del catálogo describen la implementación y las pruebas históricas. Consulta el [README](../README.md) y la [bitácora](BITACORA_IA.md) para el estado actual. Las imágenes y la cola de contacto mantienen sus mecanismos independientes.
+
 Fecha: 29 de septiembre de 2026. Proyecto: Ionic/Angular `project01`.
 
 ## Entregables y comportamiento

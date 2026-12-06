@@ -31,7 +31,7 @@ try {
     if ($method === 'GET') {
         if ($id === null) {
             $rows = $conn->query('SELECT * FROM contactos ORDER BY id DESC')->fetchAll();
-            respond(200, ['status' => 'success', 'data' => $rows]);
+            respond(200, ['status' => 'success', 'total' => count($rows), 'data' => $rows]);
         }
         $stmt = $conn->prepare('SELECT * FROM contactos WHERE id = ?');
         $stmt->execute([$id]);

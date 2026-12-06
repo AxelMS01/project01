@@ -1,0 +1,8 @@
+# Public catalog images: allow browser downloads and conditional revalidation.
+# Requires Apache mod_headers and AllowOverride FileInfo (or All).
+<IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+    Header always set Access-Control-Allow-Headers "If-None-Match, If-Modified-Since"
+    Header always set Access-Control-Expose-Headers "ETag, Last-Modified"
+</IfModule>

@@ -1,5 +1,21 @@
 # Bitácora de desarrollo asistido por IA
 
+## Integración y verificación de SQLite — 5 de diciembre de 2026
+
+- **Solicitud:** corregir los fallos de integración pendientes y probar la base local en el teléfono.
+- **Asistencia de IA:** Codex incorporó el campo `total` al listado de contactos del proyecto, preparó configuración Apache CORS para las imágenes y la instaló en el directorio de imágenes servido por XAMPP, donde antes no había `.htaccess`. Añadió una prueba de encabezados, preflight y respuesta condicional HTTP.
+- **Validación:** sintaxis PHP correcta y 15 pruebas de integración aprobadas con Chromium, PHP/MySQL y Apache del entorno local. El teléfono rechazó una transacción SQLite con claves duplicadas y mantuvo intactos los 103 registros. El alcance completo se detalla en [VERIFICACION_INTEGRACION_2026-12-05.md](VERIFICACION_INTEGRACION_2026-12-05.md).
+- **Límites:** Apache debe habilitar `mod_headers` y `AllowOverride FileInfo` para procesar `.htaccess`. El servidor integrado de PHP no lo aplica. El cambio no despliega la base de datos ni la API en un servidor remoto.
+
+## Base de datos local Android y README — 5 de diciembre de 2026
+
+- **Solicitud:** incorporar una base de datos en el teléfono y colocar el README técnico en el repositorio. El usuario confirmó que la geolocalización cubre el requisito de sensor.
+- **Asistencia de IA:** Codex revisó la persistencia, implementó un plugin Capacitor con SQLite de Android, adaptó el catálogo, creó `README.md` en la raíz del repositorio y añadió pruebas. No se atribuyen otras decisiones o pruebas sin constancia.
+- **Implementación:** el catálogo y su fecha se reemplazan en una transacción en `uma_catalog.db`. La copia anterior de `localStorage` se migra si no existe otra en SQLite y solo se elimina tras guardar correctamente. En web continúa la caché anterior; imágenes, sesión, cola y geocercas mantienen sus mecanismos. Limpiar la caché también elimina el catálogo SQLite.
+- **Validación:** TypeScript, compilación web y APK debug correctos; 89 pruebas unitarias aprobadas. En el teléfono conectado se instaló el APK conservando datos. Con el acceso USB al backend interrumpido se migraron 103 registros y se mostró el catálogo desde SQLite. Al restablecer el acceso se actualizó la base; una segunda apertura sin backend recuperó los 103 registros. No se desactivó la red general del teléfono ni se capturaron coordenadas.
+- **Límites:** SQLite es almacenamiento local, no una base remota. La prueba física no provocó falta de espacio ni corrupción; una prueba unitaria cubre un fallo de escritura durante la migración. Los problemas de integración y recursos ausentes de una instalación limpia se describen en el README.
+- **Archivos:** `android/app/src/main/java/io/ionic/starter/CatalogDatabasePlugin.java`, `MainActivity.java`, `src/app/services/catalog-database.service.ts`, `uma.service.ts` y su prueba, `src/app/tab3/tab3.page.ts` y `README.md`.
+
 ## Verificación del 5 de noviembre de 2026
 
 Posteriormente, a solicitud del usuario, Codex preparó [GUION_EXPOSICION.md](GUION_EXPOSICION.md), con las ubicaciones de las funcionalidades y una demostración. Modificó el listado GET de `backend/formulario-contacto.php` para agregar `total: count($rows)` a la respuesta JSON, actualizó su contrato en `ENTREGA_REST.md` y agregó la comprobación de `total` en `e2e/contacts.spec.ts`. La sintaxis PHP y las dos pruebas de integración de contactos pasaron; el mensaje ficticio de prueba fue eliminado. La modificación está en el código del proyecto; no se actualizó la copia instalada en XAMPP.

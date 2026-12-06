@@ -4,6 +4,7 @@ import axios, { AxiosInstance } from 'axios';
 import { UmaService } from './uma.service';
 import { ConnectionService } from './connection.service';
 import { ImageCacheService } from './image-cache.service';
+import { CatalogDatabaseService } from './catalog-database.service';
 
 const catalog = [{
   id: 1, name: 'Oguri Cap', rarity: 3, imageUrl: 'http://localhost/image.png',
@@ -125,5 +126,42 @@ const catalog = [{
     const result = await service.getUmas();
     expect(result.imageStatus).toContain('0 de 1');
     expect(result.imageStatus).not.toContain('disponibles sin conexión');
+  });
+
+  it('en Android guarda en SQLite y recupera el catálogo sin red', async () => {
+    const db = TestBed.inject(CatalogDatabaseService);
+    vi.spyOn(db, 'isAndroid').mockReturnValue(true);
+    let snapshot: { data: typeof catalog; timestamp: string } | undefined;
+    vi.spyOn(db, 'save').mockImplementation(async value => { snapshot = value; });
+    vi.spyOn(db, 'read').mockImplementation(async () => ({ found: !!snapshot, ...snapshot }));
+    await service.getUmas();
+    expect(snapshot?.data).toEqual(catalog);
+    expect(localStorage.getItem('offline_cached_umas')).toBeNull();
+    connection.online.set(false);
+    expect(await service.getUmas()).toMatchObject({ data: catalog, fromCache: true });
+  });
+
+  it('migra la copia anterior solo después de guardarla en SQLite', async () => {
+    const db = TestBed.inject(CatalogDatabaseService);
+    vi.spyOn(db, 'isAndroid').mockReturnValue(true);
+    vi.spyOn(db, 'read').mockResolvedValue({ found: false });
+    const save = vi.spyOn(db, 'save').mockRejectedValueOnce(new Error('sin espacio')).mockResolvedValue();
+    localStorage.setItem('offline_cached_umas', JSON.stringify(catalog));
+    connection.online.set(false);
+    expect((await service.getUmas()).data).toEqual(catalog);
+    expect(localStorage.getItem('offline_cached_umas')).not.toBeNull();
+    expect((await service.getUmas()).data).toEqual(catalog);
+    expect(save).toHaveBeenLastCalledWith({ data: catalog, timestamp: '' });
+    expect(localStorage.getItem('offline_cached_umas')).toBeNull();
+  });
+
+  it('conserva la copia de SQLite si la respuesta del servidor es inválida', async () => {
+    const db = TestBed.inject(CatalogDatabaseService);
+    vi.spyOn(db, 'isAndroid').mockReturnValue(true);
+    const save = vi.spyOn(db, 'save').mockResolvedValue();
+    vi.spyOn(db, 'read').mockResolvedValue({ found: true, data: catalog, timestamp: '2026-12-05T00:00:00.000Z' });
+    get.mockResolvedValue({ data: { status: 'success', data: [null] } });
+    expect(await service.getUmas()).toMatchObject({ data: catalog, fromCache: true });
+    expect(save).not.toHaveBeenCalled();
   });
 });

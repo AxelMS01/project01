@@ -99,6 +99,28 @@ test('imágenes en web de producción: guardado completo y reapertura sin backen
   expect(await page.locator('.directory-grid img').evaluateAll(images => images.every(image => (image as HTMLImageElement).src.startsWith('data:image/')))).toBe(true);
 });
 
+test('imágenes públicas: CORS y revalidación HTTP', async ({ request }) => {
+  const image = 'http://localhost:8088/backend/public/images/oguri_cap.png';
+  const origin = 'http://127.0.0.1:4205';
+  const response = await request.get(image, { headers: { Origin: origin } });
+  expect(response.status()).toBe(200);
+  expect(response.headers()['access-control-allow-origin']).toBe('*');
+  expect(response.headers()['access-control-expose-headers'].toLowerCase()).toContain('etag');
+  expect(response.headers()['access-control-expose-headers'].toLowerCase()).toContain('last-modified');
+  const etag = response.headers()['etag'];
+  expect(etag).toBeTruthy();
+  const preflight = await request.fetch(image, { method: 'OPTIONS', headers: {
+    Origin: origin, 'Access-Control-Request-Method': 'GET',
+    'Access-Control-Request-Headers': 'if-none-match,if-modified-since'
+  } });
+  expect(preflight.ok()).toBeTruthy();
+  expect(preflight.headers()['access-control-allow-headers'].toLowerCase()).toContain('if-none-match');
+  expect(preflight.headers()['access-control-allow-headers'].toLowerCase()).toContain('if-modified-since');
+  const cached = await request.get(image, { headers: { Origin: origin, 'If-None-Match': etag } });
+  expect(cached.status()).toBe(304);
+  expect(cached.headers()['access-control-allow-origin']).toBe('*');
+});
+
 test('contacto: cola persistente sin red y sincronización real sin duplicados', async ({ page, context, request }) => {
   await localSession(page);
   await page.route('**/backend/formulario-contacto.php*', route => route.continue({ url: `${backend}/formulario-contacto.php` }));
