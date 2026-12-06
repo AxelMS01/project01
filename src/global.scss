@@ -13,6 +13,14 @@
 @import "@ionic/angular/css/core.css";
 @import "leaflet/dist/leaflet.css";
 
+.location-map .geofence-tooltip {
+  max-width: 200px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-weight: 600;
+}
+
 /* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";

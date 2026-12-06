@@ -77,3 +77,74 @@ test('sin Internet mantiene catálogo y muestra aviso', async ({ page, context }
   await expect(page.locator('option[value="distance"]')).toHaveJSProperty('disabled', true);
   await context.setOffline(false);
 });
+
+test.describe('geocercas desde un móvil', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('dibuja, valida y guarda vallas con visibilidad independiente por cuenta', async ({ page, context }) => {
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: 19.4326, longitude: -99.1332 });
+    await page.goto('/tabs/locations');
+    await page.getByRole('button', { name: 'Geocercas', exact: true }).click();
+    await page.getByRole('button', { name: 'Centrar en mi ubicación' }).click();
+
+    const map = page.getByRole('region', { name: 'Mapa interactivo de lugares y geocercas' });
+    await expect(map.getByText('Tu ubicación', { exact: true })).toBeVisible();
+    const start = page.getByRole('button', { name: 'Nueva geocerca' });
+    const save = page.getByRole('button', { name: 'Guardar geocerca' });
+    const label = 'Área <b>segura</b>';
+    await start.click();
+    await page.getByLabel('Etiqueta').fill(label);
+    await page.getByLabel('Color', { exact: true }).fill('#c026d3');
+    for (const [x, y] of [[45, 75], [215, 225], [215, 75], [65, 225]]) {
+      await map.tap({ position: { x, y } });
+    }
+    await expect(map.locator('.geofence-draft-node')).toHaveCount(4);
+    await expect(map.locator('.geofence-draft-line')).toHaveAttribute('stroke', '#c026d3');
+    await save.click();
+    await expect(page.getByText('sin cruces entre lados', { exact: false })).toBeVisible();
+    await expect(map.locator('.geofence-boundary')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Deshacer vértice' }).click();
+    await expect(map.locator('.geofence-draft-node')).toHaveCount(3);
+    await save.click();
+
+    const first = page.getByRole('switch', { name: `Mostrar geocerca ${label}` });
+    const boundary = map.locator('.geofence-boundary');
+    await expect(first).toBeChecked();
+    await expect(boundary).toHaveAttribute('stroke', '#c026d3');
+    await expect(map.locator('.geofence-tooltip')).toHaveText([label]);
+    await expect(map.locator('.geofence-draft-node')).toHaveCount(0);
+
+    await start.click();
+    await page.getByLabel('Etiqueta').fill('Zona sur');
+    await page.getByRole('button', { name: 'Añadir centro del mapa' }).click();
+    for (const [x, y] of [[95, 250], [210, 245]]) {
+      await map.tap({ position: { x, y } });
+    }
+    await save.click();
+    const second = page.getByRole('switch', { name: 'Mostrar geocerca Zona sur' });
+    await expect(second).toBeChecked();
+    await expect(boundary).toHaveCount(2);
+
+    await first.uncheck();
+    await expect(boundary).toHaveCount(1);
+    await expect(map.locator('.geofence-tooltip')).toHaveText(['Zona sur']);
+    await page.reload();
+    await expect(first).not.toBeChecked();
+    await expect(second).toBeChecked();
+    await page.getByRole('button', { name: 'Centrar geocerca Zona sur' }).click();
+    await expect(boundary).toHaveCount(1);
+    await first.check();
+    await expect(first).toBeChecked();
+    await page.getByRole('button', { name: `Centrar geocerca ${label}` }).click();
+    await expect(map.locator('.geofence-tooltip').getByText(label, { exact: true })).toBeInViewport();
+
+    const otherUser = await context.newPage();
+    await otherUser.addInitScript(() => localStorage.setItem('currentUser', JSON.stringify({ id: -2, name: 'Otra cuenta', email: 'other@example.test' })));
+    await otherUser.route('https://tile.openstreetmap.org/**', route => route.abort());
+    await otherUser.goto('/tabs/locations');
+    await expect(otherUser.getByRole('button', { name: 'Nueva geocerca' })).toBeEnabled();
+    await expect(otherUser.getByText('Aún no hay geocercas guardadas.')).toBeAttached();
+    await expect(otherUser.getByRole('switch')).toHaveCount(0);
+  });
+});

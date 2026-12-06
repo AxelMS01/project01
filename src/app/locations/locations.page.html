@@ -11,6 +11,7 @@
       <h1>Uma Musume: Real World Locations</h1>
       <p>Descubre los hipódromos de Japón y las historias detrás de tus personajes favoritos, estés donde estés.</p>
       <span class="race-tag">4 destinos · Japón · Explora a tu ritmo</span>
+      <ion-button class="geofence-shortcut" size="small" (click)="openGeofences()">Geocercas</ion-button>
     </header>
 
     @if (!connection.online()) {
@@ -37,7 +38,7 @@
           @if (position.approximate) { <p class="notice">El dispositivo proporcionó una ubicación aproximada o de baja precisión. Puedes usarla sin activar la ubicación precisa; las distancias tienen mayor margen de error.</p> }
         }
       </div>
-      @if (geo.error(); as error) { <p class="notice error" role="alert">{{ error.message }}</p> }
+      @if (!mapLocationRequested() && geo.error(); as error) { <p class="notice error" role="alert">{{ error.message }}</p> }
     </section>
 
     <section aria-labelledby="places-heading">
@@ -46,7 +47,7 @@
         <label class="sort">Ordenar por
           <select [ngModel]="order()" (ngModelChange)="order.set($event)" aria-label="Ordenar lugares">
             <option value="name">Nombre</option>
-            <option value="distance" [disabled]="!geo.position()">Distancia</option>
+            <option value="distance" [disabled]="!decision().distanceOrderingEnabled">Distancia</option>
           </select>
         </label>
       </div>
@@ -74,12 +75,80 @@
     </section>
 
     <section #mapSection class="panel map-panel" aria-labelledby="map-heading">
-      <span class="eyebrow">03 · EXPLORA JAPÓN</span><h2 id="map-heading">Mapa de lugares</h2>
-      <p>Selecciona un marcador para ver el lugar. Los puntos son aproximados y no indican la entrada al recinto.</p>
-      <p class="privacy-note">Los mosaicos se descargan de OpenStreetMap. Tu posición no se muestra en este mapa. Al abrir Google Maps se envían únicamente las coordenadas del destino.</p>
+      <h2 #mapHeading id="map-heading" tabindex="-1">Mapa y geocercas</h2>
+      <div class="map-actions">
+        <ion-button (click)="startGeofence()" [disabled]="!mapReady() || drawing()">Nueva geocerca</ion-button>
+        <ion-button fill="outline" (click)="centerOnDevice()" [disabled]="!mapReady() || geo.status() === 'loading'">
+          {{ mapLocationRequested() && geo.status() === 'loading' ? 'Obteniendo ubicación…' : 'Centrar en mi ubicación' }}
+        </ion-button>
+        @if (mapError() || !connection.online()) { <ion-button fill="outline" (click)="retryMap()">Reintentar mapa</ion-button> }
+      </div>
       @if (mapError()) { <p class="notice error" role="alert">{{ mapError() }}</p> }
-      @if (mapError() || !connection.online()) { <ion-button fill="outline" (click)="retryMap()">Reintentar mapa</ion-button> }
-      <div #mapContainer class="location-map" role="region" aria-label="Mapa interactivo de los cuatro hipódromos de Japón"></div>
+      @if (mapLocationRequested() && geo.error(); as error) { <p class="notice error" role="alert">{{ error.message }}</p> }
+      <div class="map-workspace">
+        <div class="map-main">
+          @if (drawing()) {
+            <p class="drawing-guide">Toca el mapa para colocar los vértices en orden. Al guardar, la valla se cierra automáticamente.</p>
+          }
+          <div class="map-frame" [class.is-drawing]="drawing()">
+            <div #mapContainer class="location-map" role="region" aria-label="Mapa interactivo de lugares y geocercas"></div>
+          </div>
+          @if (drawing()) {
+            <div class="drawing-controls">
+              <button type="button" class="fence-button" (click)="addMapCenter()">Añadir centro del mapa</button>
+              <button type="button" class="fence-button" (click)="undoVertex()" [disabled]="!draftVertices().length">Deshacer vértice</button>
+              <span class="vertex-count" aria-live="polite">Vértices: {{ draftVertices().length }}</span>
+            </div>
+          }
+          <p class="privacy-note">Los mosaicos se descargan de OpenStreetMap, incluso al centrar el mapa en tu ubicación. Al abrir Google Maps se envían las coordenadas del destino.</p>
+        </div>
+
+        <section class="geofence-panel" aria-labelledby="geofence-heading">
+          <h3 id="geofence-heading">Geocercas</h3>
+          @if (drawing()) {
+            <form class="geofence-form" (ngSubmit)="saveGeofence()">
+              <div class="geofence-fields">
+                <label>Etiqueta
+                  <input type="text" [value]="draftLabel()" (input)="draftLabel.set(labelInput.value)" #labelInput [maxLength]="labelLimit" required placeholder="Ej. Zona de entrenamiento">
+                </label>
+                <label>Color
+                  <input type="color" [value]="draftColor()" (input)="changeDraftColor(colorInput.value)" #colorInput>
+                </label>
+              </div>
+              @if (draftError()) { <p class="notice error" role="alert">{{ draftError() }}</p> }
+              <div class="drawing-controls">
+                <button type="submit" class="fence-button fence-primary">Guardar geocerca</button>
+                <button type="button" class="fence-button" (click)="clearDraft()">Cancelar</button>
+              </div>
+            </form>
+          }
+          @if (storageError()) { <p class="notice error" role="alert">{{ storageError() }}</p> }
+          <div class="geofence-status" aria-live="polite">{{ geofenceStatus() }}</div>
+          @if (geofences().length) {
+            <ul class="geofence-list">
+              @for (fence of geofences(); track fence.id) {
+                <li>
+                  <span class="fence-swatch" [style.background-color]="fence.color" aria-hidden="true"></span>
+                  <div class="fence-details">
+                    <strong>{{ fence.label }}</strong>
+                    <span>{{ fence.vertices.length }} vértices</span>
+                    @if (fence.active) {
+                      <button type="button" class="fence-focus" (click)="focusGeofence(fence)" [attr.aria-label]="'Centrar geocerca ' + fence.label">Centrar en el mapa</button>
+                    }
+                  </div>
+                  <label class="fence-visibility">
+                    <input #visibility type="checkbox" role="switch" [checked]="fence.active" (change)="toggleGeofence(fence, visibility)" [attr.aria-label]="'Mostrar geocerca ' + fence.label">
+                    <span>{{ fence.active ? 'Activa' : 'Inactiva' }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+          } @else if (!drawing() && !storageError()) {
+            <p>Aún no hay geocercas guardadas.</p>
+          }
+          <p class="privacy-note">Las geocercas se guardan en este dispositivo.</p>
+        </section>
+      </div>
       @if (selected(); as place) {
         <div class="selected-place" aria-live="polite">
           <h3>{{ place.name }}</h3><p>{{ place.city }}, {{ place.prefecture }} · {{ place.character }}</p>

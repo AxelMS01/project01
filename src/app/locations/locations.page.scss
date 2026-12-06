@@ -6,6 +6,7 @@ ion-spinner { width: 18px; height: 18px; margin-right: 8px; }
 .locations-shell { max-width: 1180px; margin: auto; padding: 24px; }
 .hero { position: relative; overflow: hidden; padding: 30px; margin-bottom: 24px; border: 1px solid #355a86; border-radius: 20px; background: linear-gradient(120deg, #173a63, #101b2d 80%); }
 .hero::after { content: ''; position: absolute; right: -50px; top: 25px; width: 160px; height: 240px; border: 12px double #59a6ff24; border-radius: 50%; transform: rotate(35deg); pointer-events: none; }
+.geofence-shortcut { margin-left: 10px; vertical-align: middle; }
 h1 { position: relative; max-width: 700px; font-size: clamp(26px, 5vw, 36px); letter-spacing: -.7px; }
 h2 { margin: 10px 0 16px; font-size: 22px; }
 h3 { font-size: 21px; margin: 18px 0 8px; }
@@ -38,8 +39,57 @@ summary { cursor: pointer; }
 li { margin-bottom: 8px; }
 .place-card img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 15px; }
 .location-map { width: 100%; height: 420px; border-radius: 12px; background: #263952; color-scheme: light; z-index: 0; }
+.map-actions, .drawing-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.map-actions { margin-bottom: 12px; }
+.map-workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; }
+.map-frame { position: relative; }
+.is-drawing .location-map { cursor: crosshair; }
+.is-drawing::after {
+  content: '+';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  text-shadow: 0 1px 3px black, 0 0 4px black;
+  font: 26px/1 monospace;
+  pointer-events: none;
+}
+.drawing-guide { margin: 0 0 8px; }
+.map-main > .drawing-controls { margin-top: 10px; }
+.vertex-count, .geofence-status { color: #a1eac7; font-size: 13px; }
+.geofence-status:not(:empty) { margin: 12px 0; overflow-wrap: anywhere; }
+.geofence-panel { align-self: start; min-width: 0; padding: 14px; background: #15243b; border: 1px solid #41618a; border-radius: 12px; }
+.geofence-panel h3 { margin: 0 0 12px; font-size: 18px; }
+.geofence-panel > .privacy-note { margin-bottom: 0; }
+.geofence-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 12px; }
+.geofence-fields label { display: grid; gap: 6px; font-size: 13px; }
+.geofence-fields input, .fence-button {
+  min-height: 44px;
+  border: 1px solid #68809e;
+  border-radius: 8px;
+  background: #101b2b;
+  color: #f5f7fa;
+  padding: 6px 10px;
+}
+.geofence-fields input[type='text'] { width: 100%; font-size: 16px; }
+.geofence-fields input[type='color'] { width: 49px; padding: 5px; }
+.fence-button { cursor: pointer; }
+.fence-button:disabled { cursor: default; opacity: .55; }
+.fence-primary { background: #1766b7; border-color: #59a6ff; }
+.geofence-list { display: grid; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.geofence-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid #41618a; }
+.fence-swatch { width: 12px; height: 12px; border: 1px solid #b8c8dc; border-radius: 4px; margin-top: 4px; }
+.fence-details { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.fence-details span { font-size: 12px; color: #b8c8dc; }
+.fence-focus { justify-self: start; min-height: 36px; padding: 0; background: transparent; color: #8fc4ff; text-align: left; text-decoration: underline; cursor: pointer; }
+.fence-visibility { display: flex; align-items: center; gap: 4px; min-height: 44px; color: #b8c8dc; font-size: 12px; cursor: pointer; }
+.fence-visibility input { width: 18px; height: 18px; accent-color: #1766b7; }
 .selected-place { margin-top: 16px; border-left: 3px solid #59a6ff; padding-left: 16px; }
-a:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #8fc4ff; outline-offset: 4px; }
+a:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #8fc4ff; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .map-workspace { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 650px) {
   .locations-shell { padding: 16px 12px; }
   .hero, .panel, .place-card { padding: 20px 16px; }

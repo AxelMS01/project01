@@ -1,5 +1,7 @@
 # Uma Musume: Real World Locations
 
+La entrega académica de variables, reglas, diagrama, código y escenarios de prueba está en [REGLAS_DECISION_GEOLOCALIZACION.md](REGLAS_DECISION_GEOLOCALIZACION.md).
+
 Implementación y comprobaciones del 17 de noviembre de 2026.
 
 ## Acceso y comportamiento
@@ -10,7 +12,9 @@ El catálogo local muestra Tokyo, Nakayama, Kyoto y Kasamatsu Racecourse sin ped
 
 Las distancias usan Haversine con radio terrestre medio de 6371,0088 km. Son aproximadas, en línea recta, no de una ruta. Se puede ordenar por nombre o por distancia. Sin coordenadas, la opción por distancia está deshabilitada y todas las tarjetas siguen disponibles. Al fallar una nueva lectura se descartan las coordenadas anteriores para evitar distancias obsoletas.
 
-El mapa usa Leaflet 1.9.4, cargado bajo demanda, y mosaicos HTTPS de OpenStreetMap con atribución visible. Empieza centrado en Japón, muestra cuatro marcadores seleccionables con ratón, tacto o teclado y permite centrar un lugar desde su tarjeta. También ofrece enlaces a Google Maps con **las coordenadas del destino**, sin origen personal. La posición del usuario no se representa en el mapa: así tampoco se solicitan mosaicos centrados en ella. OpenStreetMap recibe las peticiones de mosaicos y los datos de conexión habituales.
+El mapa usa Leaflet 1.9.4, cargado bajo demanda, y mosaicos HTTPS de OpenStreetMap con atribución visible. Empieza centrado en Japón, muestra cuatro marcadores seleccionables con ratón, tacto o teclado y permite centrar un lugar desde su tarjeta. Los enlaces a Google Maps incluyen **las coordenadas del destino**. **Centrar en mi ubicación** muestra la posición en el mapa cuando el usuario lo solicita. OpenStreetMap recibe las peticiones de mosaicos del área visible y los datos de conexión habituales.
+
+En **Lugares → Geocercas → Nueva geocerca**, coloca al menos tres vértices en el orden del perímetro, escribe una etiqueta y elige un color. Al guardar se unen el último y el primer vértice. Cada valla tiene un interruptor para mostrarla u ocultarla en el mapa. Las geocercas y su estado se guardan localmente por cuenta en el dispositivo.
 
 El catálogo no depende del backend ni de Internet. Los mosaicos y los enlaces externos sí requieren conexión. Sin red se muestra un aviso y permanecen disponibles los datos locales y el cálculo de distancias; el GPS puede funcionar sin Internet si hay señal. En web no se agrega un service worker: abrir la aplicación desde cero sin conexión sigue sujeto a las limitaciones del proyecto existente.
 
