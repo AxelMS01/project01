@@ -7,7 +7,7 @@
       </a>
       <div class="search-shell">
         <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
-        <input type="search" placeholder="Search Uma Musume..." aria-label="Buscar Uma Musume (próximamente)" disabled />
+        <input type="search" placeholder="Search Uma Musume..." aria-label="Buscar Uma Musume" [ngModel]="filters.search" (ngModelChange)="updateSearch($event)" />
       </div>
       <div class="header-actions">
         <button class="icon-button optional-action" disabled aria-label="Favoritos (próximamente)" title="Favoritos: próximamente"><ion-icon name="heart-outline" aria-hidden="true"></ion-icon></button>
@@ -35,13 +35,13 @@
         <button disabled><ion-icon name="copy-outline" aria-hidden="true"></ion-icon>Comparison</button>
         <button disabled><ion-icon name="construct-outline" aria-hidden="true"></ion-icon>Build Planner</button>
       </nav>
-      <app-catalog-filters></app-catalog-filters>
+      <app-catalog-filters [filters]="filters" (filtersChange)="updateFilters($event)"></app-catalog-filters>
     </aside>
     <main class="catalog-main" aria-labelledby="catalog-title">
       <div class="page-heading">
         <div><h1 id="catalog-title">Uma Catalog</h1><p class="page-description">Browse and explore Uma Musume. View stats, growth rates, and aptitudes.</p></div>
         <div class="catalog-actions">
-          <span class="uma-count">{{ umas.length }} Umas</span>
+          <span class="uma-count" aria-live="polite">{{ filteredUmas.length }} / {{ umas.length }} Umas</span>
           <button class="add-uma-button" (click)="addUmaOpen = true" aria-label="Agregar Uma"><ion-icon name="add-outline" aria-hidden="true"></ion-icon><span>Agregar Uma</span></button>
           <span class="layout-indicator" aria-label="Vista de cuadrícula"><ion-icon name="grid-outline" aria-hidden="true"></ion-icon></span>
           <button class="icon-button" (click)="cargarUmas(true)" [disabled]="cargando" aria-label="Actualizar catálogo" title="Actualizar"><ion-icon name="refresh-outline" aria-hidden="true"></ion-icon></button>
@@ -49,9 +49,9 @@
         </div>
       </div>
       <div class="mobile-filter-bar" aria-label="Herramientas del catálogo">
-        <button class="mobile-filter-trigger" (click)="filtersOpen = true" aria-haspopup="dialog" [attr.aria-expanded]="filtersOpen"><ion-icon name="options-outline" aria-hidden="true"></ion-icon>Filters</button>
-        <button disabled title="Filtro de rareza: próximamente">Rarity</button>
-        <button disabled title="Ordenar: próximamente">Sort</button>
+        <button class="mobile-filter-trigger" (click)="openFilters()" aria-haspopup="dialog" [attr.aria-expanded]="filtersOpen"><ion-icon name="options-outline" aria-hidden="true"></ion-icon>Filters</button>
+        <button (click)="openFilters('rarity')" aria-haspopup="dialog">Rarity</button>
+        <button (click)="openFilters('sort')" aria-haspopup="dialog">Sort</button>
         <span aria-label="Layout: cuadrícula"><ion-icon name="grid-outline" aria-hidden="true"></ion-icon>Layout</span>
       </div>
       <div *ngIf="!cargando && (showOfflineBanner || statusMessage)" class="status-panel" role="status" aria-live="polite">
@@ -101,14 +101,19 @@
         </ion-card>
       </div>
 
-      <div class="directory-grid" *ngIf="!cargando && !errorMensaje && umas.length > 0">
-        <app-uma-card *ngFor="let uma of umas" [uma]="uma" (edit)="beginEdit($event)"></app-uma-card>
+      <div *ngIf="!cargando && !errorMensaje && umas.length > 0 && filteredUmas.length === 0" class="ion-padding ion-text-center" role="status">
+        <ion-card class="state-card ion-padding"><ion-card-content>No hay corredoras que coincidan con los filtros.
+          <ion-button fill="clear" (click)="updateFilters({ search: '', rarity: null, surface: [], distance: [], strategy: [], sort: 'default' })">Limpiar filtros</ion-button>
+        </ion-card-content></ion-card>
+      </div>
+      <div class="directory-grid" *ngIf="!cargando && !errorMensaje && filteredUmas.length > 0">
+        <app-uma-card *ngFor="let uma of filteredUmas" [uma]="uma" (edit)="beginEdit($event)"></app-uma-card>
       </div>
     </main>
   </div>
 </ion-content>
 
-<ion-modal class="filter-modal" [isOpen]="filtersOpen" (didDismiss)="filtersOpen = false" aria-labelledby="filter-dialog-title">
+<ion-modal class="filter-modal" [isOpen]="filtersOpen" (didDismiss)="filtersOpen = false" (didPresent)="focusFilterSection()" aria-labelledby="filter-dialog-title">
   <ng-template>
     <ion-header>
       <ion-toolbar>
@@ -116,7 +121,7 @@
         <ion-buttons slot="end"><ion-button class="close-filters" (click)="filtersOpen = false" aria-label="Cerrar filtros"><ion-icon name="close-outline" slot="icon-only"></ion-icon></ion-button></ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content class="ion-padding"><app-catalog-filters></app-catalog-filters></ion-content>
+    <ion-content class="ion-padding"><app-catalog-filters [filters]="filters" (filtersChange)="updateFilters($event)"></app-catalog-filters></ion-content>
   </ng-template>
 </ion-modal>
 

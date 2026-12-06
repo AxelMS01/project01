@@ -1,5 +1,12 @@
 # Bitácora de desarrollo asistido por IA
 
+## Filtros funcionales del catálogo — 5 de diciembre de 2026
+
+- **Solicitud:** activar los controles de filtrado que eran una maqueta.
+- **Asistencia de IA:** Codex conectó búsqueda por nombre, rarezas de 1 a 5 estrellas, aptitudes de superficie, distancia y estrategia, ordenamiento y restablecimiento en escritorio y móvil. Se definió y explicó en pantalla el criterio de aptitud A o S, con alternativas dentro de cada grupo y combinación entre grupos. El procesamiento utiliza tanto datos de servidor como el catálogo guardado.
+- **Verificación:** 102 pruebas unitarias aprobadas durante la implementación; dos pruebas de interfaz aprobadas en escritorio y móvil, incluyendo recuperación desde caché sin acceso al backend. En Android físico se instaló el APK actualizado conservando datos y se comprobó búsqueda, combinación Turf/Mile y restablecimiento de las 103 tarjetas. No se modificaron los datos del catálogo en la prueba.
+- **Archivos:** `src/app/tab1/catalog-filtering.ts` y su prueba, componentes de filtros y catálogo, `e2e/catalog-filters.spec.ts` y README.
+
 ## Integración y verificación de SQLite — 5 de diciembre de 2026
 
 - **Solicitud:** corregir los fallos de integración pendientes y probar la base local en el teléfono.

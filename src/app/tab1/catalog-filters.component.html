@@ -1,9 +1,15 @@
 <section class="filters-panel" aria-label="Filtros del catálogo">
-    <div class="filters-heading"><h2>Filters</h2><button disabled>Reset All</button></div>
-    <p class="filter-note">Filtros y búsqueda próximamente.</p>
-    <fieldset disabled><legend>Rarity</legend><div class="rarity-options"><button class="selected" aria-pressed="true">All</button><button>1★</button><button>2★</button><button>3★</button></div></fieldset>
-    <fieldset disabled><legend>Surface</legend><label><input type="checkbox" />Turf</label><label><input type="checkbox" />Dirt</label></fieldset>
-    <fieldset disabled><legend>Distance</legend><label><input type="checkbox" />Short</label><label><input type="checkbox" />Mile</label><label><input type="checkbox" />Medium</label><label><input type="checkbox" />Long</label></fieldset>
-    <fieldset disabled><legend>Strategy</legend><label><input type="checkbox" />Front</label><label><input type="checkbox" />Leader</label><label><input type="checkbox" />Betweener</label><label><input type="checkbox" />Chaser</label></fieldset>
-    <label class="sort-label">Sort By<select disabled><option>Default order</option></select></label>
-  </section>
+  <div class="filters-heading"><h2>Filters</h2><button type="button" (click)="reset()">Reset All</button></div>
+  <p class="filter-note">Las aptitudes seleccionadas muestran rangos A o S. Dentro de cada grupo basta una opción; los grupos se combinan.</p>
+  <fieldset class="rarity-filter"><legend>Rarity</legend><div class="rarity-options">
+    <button type="button" [class.selected]="filters.rarity === null" [attr.aria-pressed]="filters.rarity === null" (click)="setRarity(null)">All</button>
+    <button type="button" *ngFor="let rarity of [1, 2, 3, 4, 5]" [class.selected]="filters.rarity === rarity" [attr.aria-pressed]="filters.rarity === rarity" (click)="setRarity(rarity)">{{ rarity }}★</button>
+  </div></fieldset>
+  <fieldset><legend>Surface</legend><label *ngFor="let option of surfaces"><input type="checkbox" [checked]="filters.surface.includes(option.key)" (change)="toggle('surface', option.key, $event)" />{{ option.label }}</label></fieldset>
+  <fieldset><legend>Distance</legend><label *ngFor="let option of distances"><input type="checkbox" [checked]="filters.distance.includes(option.key)" (change)="toggle('distance', option.key, $event)" />{{ option.label }}</label></fieldset>
+  <fieldset><legend>Strategy</legend><label *ngFor="let option of strategies"><input type="checkbox" [checked]="filters.strategy.includes(option.key)" (change)="toggle('strategy', option.key, $event)" />{{ option.label }}</label></fieldset>
+  <label class="sort-label">Sort By<select [value]="filters.sort" (change)="setSort($event)">
+    <option value="default">Default order</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option>
+    <option value="rarity-desc">Rarity: highest first</option><option value="rarity-asc">Rarity: lowest first</option><option value="speed-desc">Base speed: highest first</option>
+  </select></label>
+</section>

@@ -6,6 +6,7 @@ import { UmaService } from '../services/uma.service';
 import { AuthService } from '../services/auth.service';
 import { UmaCard } from './uma-card.component';
 import { UmaAptitudes, UmaStats } from '../models/uma.model';
+import { CatalogFilters, emptyCatalogFilters, filterCatalog } from './catalog-filtering';
 
 
 @Component({
@@ -16,6 +17,9 @@ import { UmaAptitudes, UmaStats } from '../models/uma.model';
 })
 export class Tab1Page implements OnInit, OnDestroy {
   filtersOpen = false;
+  filterFocus: 'filters' | 'rarity' | 'sort' = 'filters';
+  filters: CatalogFilters = emptyCatalogFilters();
+  filteredUmas: UmaCard[] = [];
   addUmaOpen = false;
   savingUma = false;
   umaForm = { name: '', rarity: 3, speed: 0, stamina: 0, power: 0, guts: 0, wit: 0 };
@@ -58,6 +62,23 @@ export class Tab1Page implements OnInit, OnDestroy {
   readonly imageCache = inject(ImageCacheService);
   imageStatus: string | null = null;
   umas: UmaCard[] = [];
+
+  updateFilters(filters: CatalogFilters): void {
+    this.filters = filters;
+    this.filteredUmas = filterCatalog(this.umas, filters);
+  }
+
+  updateSearch(search: string): void { this.updateFilters({ ...this.filters, search }); }
+
+  openFilters(section: 'filters' | 'rarity' | 'sort' = 'filters'): void {
+    this.filterFocus = section;
+    this.filtersOpen = true;
+  }
+
+  focusFilterSection(): void {
+    const selector = this.filterFocus === 'sort' ? '.sort-label select' : this.filterFocus === 'rarity' ? '.rarity-filter button' : '.filters-heading button';
+    document.querySelector<HTMLElement>(`ion-modal.filter-modal ${selector}`)?.focus();
+  }
   cargando: boolean = true;
   isOffline: boolean = false;
   showOfflineBanner: boolean = false;
@@ -195,6 +216,7 @@ export class Tab1Page implements OnInit, OnDestroy {
         rareza_base: uma.rareza_base ?? uma.rarity,
         statMode: 'base'
       }));
+      this.filteredUmas = filterCatalog(this.umas, this.filters);
       this.isOffline = result.fromCache;
       this.cacheTime = result.timestamp || null;
 

@@ -2,6 +2,8 @@
 
 Aplicación Ionic y Angular para consultar corredoras de Uma Musume, sus imágenes y estadísticas, explorar lugares relacionados y calcular distancias con la ubicación del dispositivo. Incluye acceso de usuarios, mensajes de contacto, geocercas locales y consulta del catálogo sin conexión después de descargarlo.
 
+El catálogo permite buscar por nombre, filtrar por rareza (1 a 5 estrellas) y por aptitudes de superficie, distancia y estrategia, y ordenar por nombre, rareza o velocidad base. Las aptitudes seleccionadas coinciden con rango A o S: se acepta cualquiera de las opciones de un mismo grupo y se combinan los grupos entre sí. Los filtros funcionan con el catálogo cargado, incluso al usar la copia sin conexión, y se pueden restablecer con **Reset All**.
+
 ## Arquitectura
 
 ```mermaid
